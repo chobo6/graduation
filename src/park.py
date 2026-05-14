@@ -1,7 +1,10 @@
 import sys
 from pathlib import Path
-import serial
 import time
+try:
+    import serial
+except ImportError:
+    serial = None
 from PyQt5.QtWidgets import *
 from PyQt5 import uic
 from PyQt5.QtGui import *
@@ -10,16 +13,34 @@ from PyQt5.QtCore import *
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 UI_DIR = PROJECT_DIR / "ui"
 ASSET_DIR = PROJECT_DIR / "assets"
+SERIAL_PORTS = ["COM9", "COM13", "COM8", "COM12"]
+BAUD_RATE = 9600
+MOCK_MESSAGES = ["0on", "0off", "1on", "1off", "0don", "0doff"]
 
 #UI파일 연결
 #단, UI파일은 Python 코드 파일과 같은 디렉토리에 위치해야한다.
 form_class = uic.loadUiType(UI_DIR / "frame.ui")[0]
-ser = [serial.Serial('COM9', 9600), serial.Serial('COM13', 9600), serial.Serial('COM8', 9600), serial.Serial('COM12', 9600)]
 normal = 10
 disa = 2
 maxNum = normal + disa
 flag = [False] * normal
 dflag = [False] * disa
+
+def open_serial_ports():
+    if serial is None:
+        print("pyserial is not installed. Running with mock data.")
+        return []
+
+    serial_ports = []
+    for port in SERIAL_PORTS:
+        try:
+            serial_ports.append(serial.Serial(port, BAUD_RATE, timeout=1))
+            print(f"Connected to {port}.")
+        except serial.SerialException as error:
+            print(f"{port} is not available: {error}")
+    return serial_ports
+
+ser = open_serial_ports()
 
 class readdata(QThread):
     msg = pyqtSignal(str)
@@ -29,6 +50,12 @@ class readdata(QThread):
         
     def run(self):
         while True:
+            if not ser:
+                for message in MOCK_MESSAGES:
+                    self.msg.emit(message)
+                    time.sleep(1)
+                continue
+
             for i in range (len(ser)):
                 if ser[i].readable():
                     veri = ser[i].readline()

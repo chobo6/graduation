@@ -39,3 +39,5 @@ python src/park.py
 ## 참고
 
 현재 Python 코드는 Arduino가 연결된 COM 포트를 사용합니다. 실행 환경에 따라 `src/park.py`의 COM 포트 번호를 수정해야 할 수 있습니다.
+
+Arduino가 연결되어 있지 않으면 프로그램은 자동으로 테스트 데이터를 사용해 실행됩니다.
