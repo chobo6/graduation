@@ -1,4 +1,5 @@
 import sys
+from pathlib import Path
 import serial
 import time
 from PyQt5.QtWidgets import *
@@ -6,9 +7,13 @@ from PyQt5 import uic
 from PyQt5.QtGui import *
 from PyQt5.QtCore import *
 
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+UI_DIR = PROJECT_DIR / "ui"
+ASSET_DIR = PROJECT_DIR / "assets"
+
 #UI파일 연결
 #단, UI파일은 Python 코드 파일과 같은 디렉토리에 위치해야한다.
-form_class = uic.loadUiType("frame.ui")[0]
+form_class = uic.loadUiType(UI_DIR / "frame.ui")[0]
 ser = [serial.Serial('COM9', 9600), serial.Serial('COM13', 9600), serial.Serial('COM8', 9600), serial.Serial('COM12', 9600)]
 normal = 10
 disa = 2
@@ -40,9 +45,9 @@ class WindowClass(QMainWindow, form_class) :
         self.space_all.setText(str(maxNum))
 
         self.parkingimg = QPixmap()
-        self.parkingimg.load("자동차.png")
+        self.parkingimg.load(str(ASSET_DIR / "자동차.png"))
         self.disabledimg = QPixmap()
-        self.disabledimg.load("장애인.png")
+        self.disabledimg.load(str(ASSET_DIR / "장애인.png"))
         self.setImage()
 
         rd = readdata(self)
